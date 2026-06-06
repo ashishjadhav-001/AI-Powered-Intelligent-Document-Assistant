@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 # ✅ Load API key
 MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY")
 
