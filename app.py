@@ -52,6 +52,13 @@ html, body, [class*="css"] {
 #MainMenu, footer, header { visibility: hidden; }
 .stDeployButton { display: none; }
 
+/* ── Hide sidebar collapse button permanently ── */
+[data-testid="collapsedControl"] { display: none !important; }
+[data-testid="stSidebar"][aria-expanded="false"] {
+    display: block !important;
+    min-width: 18rem !important;
+}
+
 /* ── App background ── */
 .stApp {
     background:
@@ -150,7 +157,7 @@ html, body, [class*="css"] {
     cursor: pointer !important;
 }
 
-/* Primary (default full-width) */
+/* Primary */
 .stButton > button[kind="primary"],
 .stButton > button {
     background: linear-gradient(135deg, #c9a96e 0%, #a8864d 100%) !important;
@@ -163,7 +170,7 @@ html, body, [class*="css"] {
 }
 .stButton > button:active { transform: translateY(0) !important; }
 
-/* Secondary clear-chat button override */
+/* Secondary clear-chat button */
 .clear-btn .stButton > button {
     background: transparent !important;
     border: 1px solid var(--border) !important;
@@ -194,7 +201,6 @@ hr, .stDivider { border-color: var(--border) !important; }
     line-height: 1.65 !important;
     box-shadow: var(--shadow) !important;
 }
-/* User bubble accent */
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"]) [data-testid="StyledLinkIconContainer"] {
     display: none;
 }
@@ -316,11 +322,8 @@ hr, .stDivider { border-color: var(--border) !important; }
     margin: 3px 2px;
 }
 
-/* ── Caption / debug ── */
+/* ── Caption ── */
 .stCaption { color: var(--text-muted) !important; font-size: 0.72rem !important; }
-
-/* ── DB update button column ── */
-.update-btn-wrapper { margin-top: 0.5rem; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -397,39 +400,36 @@ with st.sidebar:
     st.markdown('<div class="section-label">Vector Database</div>', unsafe_allow_html=True)
 
     if st.session_state.file_paths:
-        with st.container():
-            if st.button("⚡ Update Vector Database", use_container_width=True):
-                try:
-                    with st.spinner("Building knowledge base…"):
-                        create_vectorstore(
-                            pdf_paths=st.session_state.file_paths,
-                            persist_directory=st.session_state.persist_directory
-                        ) 
-                    st.session_state.db_ready = True
-                    st.rerun()
-                except Exception as e:
-                    st.session_state.db_ready = False
-                    st.error(f"Error: {str(e)}")
+        if st.button("⚡ Update Vector Database", use_container_width=True):
+            try:
+                with st.spinner("Building knowledge base…"):
+                    create_vectorstore(
+                        pdf_paths=st.session_state.file_paths,
+                        persist_directory=st.session_state.persist_directory
+                    )
+                st.session_state.db_ready = True
+                st.rerun()
+            except Exception as e:
+                st.session_state.db_ready = False
+                st.error(f"Error: {str(e)}")
     else:
         st.info("Upload PDFs to enable indexing.")
 
-    # ── Spacer + Clear Chat ──
+    # ── Clear Chat ──
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown('<div class="section-label">Session</div>', unsafe_allow_html=True)
 
-    with st.container():
-        st.markdown('<div class="clear-btn">', unsafe_allow_html=True)
-        if st.button("🗑 Clear Chat History", use_container_width=True):
-            st.session_state.chat_history = []
-            st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('<div class="clear-btn">', unsafe_allow_html=True)
+    if st.button("🗑 Clear Chat History", use_container_width=True):
+        st.session_state.chat_history = []
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 # ─────────────────────────────────────────────
 # MAIN CONTENT
 # ─────────────────────────────────────────────
 
-# Hero
 st.markdown("""
 <div class="hero">
     <div class="hero-title">Ask your <span>Documents</span></div>
@@ -500,7 +500,6 @@ if st.session_state.db_ready:
                     query=query,
                     persist_directory=st.session_state.persist_directory
                 )
-
             st.session_state.chat_history.append(("user", query))
             st.session_state.chat_history.append(("ai", response, sources))
             st.rerun()
@@ -509,7 +508,6 @@ if st.session_state.db_ready:
             st.error(f"Error: {str(e)}")
 
 else:
-    # Empty state illustration
     st.markdown("""
     <div style="
         display:flex; flex-direction:column; align-items:center;
